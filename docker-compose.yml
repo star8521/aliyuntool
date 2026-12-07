@@ -1,0 +1,24 @@
+services:
+  sg-manager:
+    build: .
+    image: aliyun-sg-manager:1.0.0
+    container_name: aliyun-sg-manager
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      NODE_ENV: production
+      SESSION_SECRET: ${SESSION_SECRET:-change-this-secret-before-deploy}
+      DEFAULT_REGION: ${DEFAULT_REGION:-cn-hangzhou}
+      SESSION_TTL_HOURS: ${SESSION_TTL_HOURS:-12}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      # 反向代理且已启用 HTTPS 时设置为 true
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      # 本地演示模式：MOCK_MODE=true（不会调用阿里云接口）
+      MOCK_MODE: ${MOCK_MODE:-false}
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:8080/api/config', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
